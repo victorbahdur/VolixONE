@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Volix One</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:#111;background:#fff;}
+:root{--vx:#44DC98;--vxd:#2ab87a;--vxbg:rgba(68,220,152,0.08);--vxbr:rgba(68,220,152,0.25);}
+.screen{display:none;}.screen.active{display:flex;flex-direction:column;}
+.login-wrap{display:flex;min-height:100vh;}
+.login-left{flex:1;background:#000;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:48px;}
+.login-bg{position:absolute;inset:0;z-index:0;}
+.login-left-content{position:relative;z-index:2;}
+.login-panel{width:400px;flex-shrink:0;background:#0a0a0a;border-left:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;justify-content:center;padding:48px 42px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:10px;color:rgba(255,255,255,0.4);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.07em;}
+.field input{width:100%;padding:10px 12px;border:1px solid rgba(255,255,255,0.12);border-radius:7px;font-size:13px;background:rgba(255,255,255,0.04);color:white;outline:none;transition:border-color 0.2s;}
+.field input:focus{border-color:var(--vx);}
+.field input::placeholder{color:rgba(255,255,255,0.2);}
+.btn-p{width:100%;padding:11px;background:var(--vx);color:#000;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;margin-top:6px;transition:background 0.2s;}
+.btn-p:hover{background:var(--vxd);}
+.err{font-size:11px;color:#ff6b6b;margin-top:6px;min-height:16px;}
+.hint{font-size:11px;color:rgba(255,255,255,0.3);margin-top:12px;text-align:center;}
+.hint span{color:var(--vx);cursor:pointer;text-decoration:underline;}
+.first-wrap{display:flex;min-height:100vh;background:#000;align-items:center;justify-content:center;}
+.first-card{background:#111;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:40px;width:400px;}
+.first-card .field label{color:rgba(255,255,255,0.4);}
+.first-card .field input{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.12);color:white;}
+.first-card .field input:focus{border-color:var(--vx);}
+.first-card .err{color:#ff6b6b;}
+.first-card .hint{color:rgba(255,255,255,0.35);}
+.shell{display:flex;flex:1;height:100vh;overflow:hidden;}
+.sidebar{width:216px;background:#0a0a0a;border-right:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
+.sb-logo{padding:16px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.sb-nav{padding:8px;flex:1;}
+.sb-sec{padding:12px 8px 3px;font-size:9px;color:rgba(255,255,255,0.22);text-transform:uppercase;letter-spacing:0.08em;}
+.nav{padding:8px 10px;border-radius:7px;display:flex;align-items:center;gap:9px;color:rgba(255,255,255,0.4);cursor:pointer;margin:1px 0;font-size:12px;transition:all 0.15s;}
+.nav:hover{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.8);}
+.nav.active{background:var(--vxbg);color:var(--vx);border:1px solid var(--vxbr);}
+.ndot{width:7px;height:7px;border-radius:2px;flex-shrink:0;background:rgba(255,255,255,0.15);}
+.nav.active .ndot{background:var(--vx);}
+.sb-bottom{padding:12px;border-top:1px solid rgba(255,255,255,0.07);}
+.u-chip{display:flex;align-items:center;gap:8px;}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;}
+.u-name{font-size:12px;font-weight:500;color:white;line-height:1.3;}
+.u-area{font-size:10px;color:rgba(255,255,255,0.3);}
+.logout-btn{margin-left:auto;font-size:10px;color:rgba(255,255,255,0.25);background:none;border:none;cursor:pointer;padding:4px;}
+.logout-btn:hover{color:rgba(255,255,255,0.5);}
+.main{flex:1;overflow-y:auto;background:#fff;}
+.page{display:none;padding:24px;}.page.active{display:block;}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+.page-title{font-size:18px;font-weight:600;color:#000;}
+.add-btn{font-size:12px;padding:7px 14px;border:1px solid #ccc;border-radius:7px;background:transparent;cursor:pointer;color:#000;transition:background 0.15s;}
+.add-btn:hover{background:#f5f5f5;}
+.add-btn-vx{background:var(--vx);color:#000;border-color:var(--vx);font-weight:500;}
+.add-btn-vx:hover{background:var(--vxd);}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px;}
+.metric{background:#f8f8f8;border-radius:10px;padding:16px;border:1px solid #eee;}
+.metric-lbl{font-size:10px;color:#888;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em;}
+.metric-val{font-size:26px;font-weight:600;color:#000;}
+.metric-sub{font-size:10px;color:#aaa;margin-top:2px;}
+.metric-vx{border-top:2px solid var(--vx);}
+.shd{font-size:10px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;}
+.c{background:#fff;border:1px solid #e8e8e8;border-radius:10px;padding:16px;margin-bottom:10px;transition:border-color 0.15s;}
+.c:hover{border-color:#ccc;}
+.pill{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;}
+.pill-ok{background:#e6f9f1;color:#1a7a50;}
+.pill-warn{background:#fff3e0;color:#b35a00;}
+.pill-info{background:var(--vxbg);color:#1a7a50;}
+.pill-gray{background:#f0f0f0;color:#555;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{font-size:10px;color:#aaa;text-align:left;padding:8px 12px;border-bottom:1px solid #eee;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;}
+.tbl td{padding:11px 12px;border-bottom:1px solid #f0f0f0;font-size:12px;vertical-align:middle;color:#000;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr:hover td{background:#fafafa;}
+.btn-sm{font-size:11px;padding:4px 10px;border:1px solid #ddd;border-radius:6px;background:transparent;color:#555;cursor:pointer;margin-left:4px;transition:all 0.15s;}
+.btn-sm:hover{background:#f5f5f5;color:#000;}
+.btn-del{border-color:#fcc;color:#c0392b;}
+.btn-del:hover{background:#fef0f0;}
+.btn-vx{border-color:var(--vx);color:var(--vxd);}
+.btn-vx:hover{background:var(--vxbg);}
+.search-bar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.search-bar input{flex:1;min-width:160px;padding:8px 11px;border:1px solid #ddd;border-radius:7px;font-size:12px;outline:none;color:#000;background:#fff;transition:border-color 0.2s;}
+.search-bar input:focus{border-color:var(--vx);}
+.filter-sel{padding:8px 10px;border:1px solid #ddd;border-radius:7px;font-size:12px;background:#fff;color:#000;outline:none;cursor:pointer;}
+.filter-sel:focus{border-color:var(--vx);}
+.area-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.area-stat{border-radius:8px;padding:10px 14px;font-size:11px;font-weight:500;min-width:80px;border:1px solid transparent;}
+.area-stat-val{font-size:22px;font-weight:600;margin-bottom:1px;}
+.user-detail{background:#f8f8f8;border-radius:10px;padding:20px;margin-bottom:16px;display:flex;align-items:flex-start;gap:16px;border:1px solid #eee;}
+.ud-av{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600;flex-shrink:0;}
+.ud-name{font-size:16px;font-weight:600;color:#000;}
+.ud-meta{font-size:11px;color:#888;margin-top:2px;}
+.ud-badges{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px;}
+.stat-c{background:#f8f8f8;border-radius:8px;padding:12px 14px;border:1px solid #eee;}
+.stat-lbl{font-size:10px;color:#aaa;margin-bottom:3px;text-transform:uppercase;letter-spacing:0.04em;}
+.stat-val{font-size:20px;font-weight:600;color:#000;}
+.prog-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.prog-bg{flex:1;height:5px;background:#eee;border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;background:var(--vx);}
+.prog-lbl{font-size:10px;color:#aaa;width:30px;text-align:right;}
+.sec-prog-name{font-size:12px;color:#666;width:160px;flex-shrink:0;}
+.back-btn{display:flex;align-items:center;gap:6px;font-size:12px;color:#888;cursor:pointer;margin-bottom:18px;}
+.back-btn:hover{color:#000;}
+.onb-wrap{display:flex;min-height:540px;border:1px solid #e8e8e8;border-radius:12px;overflow:hidden;}
+.onb-left{width:240px;background:#f8f8f8;border-right:1px solid #eee;display:flex;flex-direction:column;flex-shrink:0;}
+.onb-lh{padding:12px 14px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;}
+.onb-lh-title{font-size:13px;font-weight:600;color:#000;}
+.onb-right{flex:1;display:flex;flex-direction:column;background:#fff;}
+.onb-rh{padding:12px 16px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;}
+.onb-rb{flex:1;overflow-y:auto;padding:18px;}
+.sec-hd{display:flex;align-items:center;gap:8px;padding:7px 10px;cursor:pointer;border-radius:7px;transition:background 0.15s;}
+.sec-hd:hover{background:#fff;}
+.sec-icon{width:18px;height:18px;border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sec-name{font-size:12px;font-weight:600;color:#000;flex:1;}
+.sec-cnt{font-size:10px;color:#aaa;}
+.chev{width:10px;height:10px;transition:transform 0.15s;flex-shrink:0;}
+.chev.op{transform:rotate(90deg);}
+.subs{padding-left:10px;display:none;}
+.subs.op{display:block;}
+.sub-row{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;border-radius:7px;margin:1px 0;transition:background 0.1s;}
+.sub-row:hover{background:#fff;}
+.sub-row.act{background:#fff;font-weight:500;}
+.sub-row.act .sname{color:var(--vxd);}
+.sdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.sname{font-size:12px;flex:1;color:#555;}
+.scheck{width:14px;height:14px;border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.scheck.y{background:var(--vx);}
+.add-sub-btn{display:flex;align-items:center;gap:6px;padding:5px 10px;font-size:11px;color:#aaa;cursor:pointer;border-radius:7px;margin-top:2px;}
+.add-sub-btn:hover{color:var(--vxd);background:#fff;}
+.onb-prog{padding:10px 14px;border-top:1px solid #eee;}
+.op-row{display:flex;justify-content:space-between;font-size:10px;color:#aaa;margin-bottom:5px;}
+.opb{height:5px;background:#e8e8e8;border-radius:3px;overflow:hidden;}
+.opf{height:100%;border-radius:3px;background:var(--vx);transition:width 0.4s;}
+.vblock{background:#f8f8f8;border-radius:10px;border:1px solid #eee;overflow:hidden;margin-bottom:16px;}
+.vp{width:100%;aspect-ratio:16/9;background:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.play{width:48px;height:48px;border-radius:50%;background:rgba(68,220,152,0.15);border:2px solid var(--vx);display:flex;align-items:center;justify-content:center;transition:background 0.2s;}
+.play:hover{background:rgba(68,220,152,0.3);}
+.vi{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.vname{font-size:13px;font-weight:500;color:#000;}
+.vdur{font-size:11px;color:#aaa;}
+.mat-list{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;}
+.mat-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid #eee;border-radius:8px;transition:background 0.1s;}
+.mat-item:hover{background:#fafafa;}
+.mat-icon{width:28px;height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;flex-shrink:0;}
+.mat-name{flex:1;font-size:12px;font-weight:500;color:#000;}
+.mat-sz{font-size:10px;color:#aaa;}
+.upload-box{background:#f8f8f8;border:1px dashed #ddd;border-radius:10px;padding:16px;margin-bottom:16px;}
+.uz{border:1px dashed #ccc;border-radius:8px;padding:16px;text-align:center;cursor:pointer;background:#fff;transition:all 0.2s;}
+.uz:hover{border-color:var(--vx);background:var(--vxbg);}
+.utypes{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.utag{font-size:10px;padding:2px 8px;border-radius:20px;border:1px solid #ddd;color:#888;}
+.url-row{display:flex;gap:8px;margin-top:12px;}
+.url-row input{flex:1;padding:8px 10px;border:1px solid #ddd;border-radius:7px;font-size:12px;background:#fff;color:#000;outline:none;transition:border-color 0.2s;}
+.url-row input:focus{border-color:var(--vx);}
+.btn-add{padding:8px 12px;background:var(--vx);color:#000;border:none;border-radius:7px;font-size:12px;cursor:pointer;font-weight:500;}
+.btn-add:hover{background:var(--vxd);}
+.mark-btn{display:flex;align-items:center;gap:9px;padding:10px 16px;border-radius:8px;border:1px solid #ddd;background:transparent;cursor:pointer;font-size:12px;font-weight:500;color:#000;margin-top:6px;transition:all 0.2s;}
+.mark-btn:hover{background:#f5f5f5;}
+.mark-btn.done{background:var(--vxbg);border-color:var(--vxbr);color:var(--vxd);}
+.sw-wrap{display:flex;align-items:center;gap:8px;font-size:11px;color:#888;}
+.sw{width:32px;height:18px;border-radius:9px;background:#ddd;cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0;}
+.sw.on{background:var(--vx);}
+.sw-k{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:white;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2);}
+.sw.on .sw-k{left:16px;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:100;align-items:flex-start;justify-content:center;padding-top:80px;}
+.modal-bg.open{display:flex;}
+.modal{background:#fff;border:1px solid #e0e0e0;border-radius:12px;padding:28px;width:400px;max-height:85vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.12);}
+.modal-title{font-size:15px;font-weight:600;color:#000;margin-bottom:18px;}
+.modal .field label{color:#888;}
+.modal .field input,.modal .field select{border-color:#ddd;color:#000;background:#fff;outline:none;transition:border-color 0.2s;}
+.modal .field input:focus,.modal .field select:focus{border-color:var(--vx);}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+.btn-cancel{padding:8px 14px;border:1px solid #ddd;border-radius:7px;background:transparent;cursor:pointer;font-size:12px;color:#555;}
+.btn-cancel:hover{background:#f5f5f5;}
+.btn-save{padding:8px 16px;background:var(--vx);color:#000;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;}
+.btn-save:hover{background:var(--vxd);}
+.merr{font-size:11px;color:#c0392b;margin-top:5px;min-height:14px;}
+.star-row{display:flex;gap:6px;align-items:center;}
+.star{font-size:22px;cursor:pointer;color:#e0e0e0;transition:color 0.1s;line-height:1;user-select:none;}
+.star.on{color:#44DC98;}
+.star:hover{color:#44DC98;}
+.rating-card{border:1px solid #e8e8e8;border-radius:10px;padding:16px;margin-bottom:12px;background:#fff;}
+.rating-name{font-size:14px;font-weight:600;color:#000;margin-bottom:2px;}
+.rating-role{font-size:11px;color:#888;margin-bottom:12px;}
+.rating-avg{font-size:26px;font-weight:600;color:var(--vxd);}
+.myprog-section{margin-bottom:24px;}
+.myprog-hd{font-size:14px;font-weight:600;color:#000;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #eee;}
+.myprog-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f5f5f5;}
+.myprog-item:last-child{border-bottom:none;}
+.myprog-name{flex:1;font-size:12px;color:#444;}
+.myprog-bar{width:110px;height:5px;background:#eee;border-radius:3px;overflow:hidden;}
+.myprog-fill{height:100%;border-radius:3px;background:var(--vx);}
+.myprog-pct{font-size:10px;color:#aaa;width:30px;text-align:right;}
+@media(max-width:768px){
+  .login-left{display:none;}
+  .login-panel{width:100%;padding:32px 24px;}
+  .shell{flex-direction:column;}
+  .sidebar{width:100%;height:auto;}
+  .metrics{grid-template-columns:repeat(2,1fr);}
+  .onb-wrap{flex-direction:column;}
+  .onb-left{width:100%;min-height:auto;}
+}
+</style>
+</head>
+<body>
+
+<div id="s-login" class="screen active">
+  <div class="login-wrap">
+    <div class="login-left">
+      <div class="login-bg">
+        <svg width="100%" height="100%" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="800" fill="#000"/>
+          <radialGradient id="g1" cx="40%" cy="60%" r="60%"><stop offset="0%" stop-color="#44DC98" stop-opacity="0.2"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+          <radialGradient id="g2" cx="85%" cy="15%" r="50%"><stop offset="0%" stop-color="#44DC98" stop-opacity="0.1"/><stop offset="100%" stop-color="#000" stop-opacity="0"/></radialGradient>
+          <rect width="800" height="800" fill="url(#g1)"/><rect width="800" height="800" fill="url(#g2)"/>
+          <circle cx="280" cy="400" r="240" fill="none" stroke="#44DC98" stroke-opacity="0.07" stroke-width="1"/>
+          <circle cx="280" cy="400" r="160" fill="none" stroke="#44DC98" stroke-opacity="0.1" stroke-width="0.8"/>
+          <circle cx="280" cy="400" r="80" fill="none" stroke="#44DC98" stroke-opacity="0.15" stroke-width="0.8"/>
+          <circle cx="280" cy="400" r="10" fill="#44DC98" fill-opacity="0.5"/>
+          <line x1="280" y1="250" x2="430" y2="200" stroke="#44DC98" stroke-opacity="0.18" stroke-width="0.8"/>
+          <line x1="280" y1="250" x2="160" y2="190" stroke="#44DC98" stroke-opacity="0.18" stroke-width="0.8"/>
+          <line x1="280" y1="400" x2="520" y2="350" stroke="#44DC98" stroke-opacity="0.15" stroke-width="0.8"/>
+          <line x1="280" y1="400" x2="100" y2="470" stroke="#44DC98" stroke-opacity="0.15" stroke-width="0.8"/>
+          <line x1="280" y1="550" x2="430" y2="610" stroke="#44DC98" stroke-opacity="0.15" stroke-width="0.8"/>
+          <line x1="430" y1="200" x2="520" y2="350" stroke="#44DC98" stroke-opacity="0.08" stroke-width="0.5"/>
+          <line x1="160" y1="190" x2="100" y2="470" stroke="#44DC98" stroke-opacity="0.08" stroke-width="0.5"/>
+          <circle cx="430" cy="200" r="6" fill="#44DC98" fill-opacity="0.55"/>
+          <circle cx="160" cy="190" r="5" fill="#44DC98" fill-opacity="0.45"/>
+          <circle cx="520" cy="350" r="7" fill="#44DC98" fill-opacity="0.55"/>
+          <circle cx="100" cy="470" r="5" fill="#44DC98" fill-opacity="0.4"/>
+          <circle cx="430" cy="610" r="6" fill="#44DC98" fill-opacity="0.45"/>
+          <circle cx="600" cy="240" r="3" fill="#44DC98" fill-opacity="0.3"/>
+          <circle cx="620" cy="520" r="3" fill="#44DC98" fill-opacity="0.25"/>
+          <rect x="390" y="160" width="80" height="58" rx="8" fill="none" stroke="#44DC98" stroke-opacity="0.22" stroke-width="1"/>
+          <rect x="105" y="155" width="68" height="52" rx="8" fill="none" stroke="#44DC98" stroke-opacity="0.2" stroke-width="1"/>
+          <rect x="484" y="315" width="74" height="54" rx="8" fill="none" stroke="#44DC98" stroke-opacity="0.22" stroke-width="1"/>
+          <text x="414" y="192" font-size="11" fill="#44DC98" fill-opacity="0.55" font-family="monospace">API</text>
+          <text x="120" y="186" font-size="10" fill="#44DC98" fill-opacity="0.5" font-family="monospace">Cloud</text>
+          <text x="500" y="346" font-size="10" fill="#44DC98" fill-opacity="0.55" font-family="monospace">Data</text>
+        </svg>
+      </div>
+      <div class="login-left-content">
+        <div style="font-size:44px;font-weight:800;color:#44DC98;letter-spacing:-2px;margin-bottom:14px;">Volix One</div>
+        <div style="color:white;font-size:22px;font-weight:500;line-height:1.4;margin-bottom:10px;">Plataforma interna de<br/>gestão e desenvolvimento</div>
+        <div style="color:rgba(255,255,255,0.4);font-size:13px;">Tech · Consulting · Outsourcing · Market Research</div>
+      </div>
+    </div>
+    <div class="login-panel">
+      <div style="font-size:16px;font-weight:600;color:white;margin-bottom:4px;">Bem-vindo de volta</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.35);margin-bottom:28px;">Entre com seu e-mail corporativo</div>
+      <div class="field"><label>E-mail</label><input id="l-email" type="email" placeholder="voce@volix.com"/></div>
+      <div class="field"><label>Senha</label><input id="l-pass" type="password" placeholder="••••••••"/></div>
+      <div class="err" id="l-err"></div>
+      <button class="btn-p" onclick="doLogin()">Entrar</button>
+      <div class="hint">Primeiro acesso? <span onclick="goFirst()">Criar senha</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="s-first" class="screen">
+  <div class="first-wrap">
+    <div class="first-card">
+      <div style="font-size:24px;font-weight:800;color:#44DC98;letter-spacing:-1px;margin-bottom:20px;">Volix One</div>
+      <div style="font-size:16px;font-weight:600;color:white;margin-bottom:4px;">Criar senha</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:24px;">Somente e-mails cadastrados pelo administrador podem acessar.</div>
+      <div class="field"><label>E-mail corporativo</label><input id="fa-email" type="email" placeholder="voce@volix.com"/></div>
+      <div class="field"><label>Nova senha</label><input id="fa-pass" type="password" placeholder="mín. 8 caracteres"/></div>
+      <div class="field"><label>Confirmar senha</label><input id="fa-pass2" type="password" placeholder="repita a senha"/></div>
+      <div class="err" id="fa-err"></div>
+      <button class="btn-p" onclick="doFirst()">Criar senha e entrar</button>
+      <div class="hint"><span onclick="goLogin()">Voltar ao login</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="s-app" class="screen">
+  <div class="shell">
+    <div class="sidebar">
+      <div class="sb-logo">
+        <div style="font-size:18px;font-weight:800;color:#44DC98;letter-spacing:-0.5px;">Volix One</div>
+      </div>
+      <div class="sb-nav">
+        <div class="sb-sec">Principal</div>
+        <div class="nav active" onclick="showPage('onboarding',this)"><div class="ndot"></div>Onboarding</div>
+        <div class="nav" onclick="showPage('conhecimento',this)"><div class="ndot"></div>Gestão do Conhecimento</div>
+        <div class="nav" onclick="showPage('workshops',this)"><div class="ndot"></div>Workshops</div>
+        <div class="nav" onclick="showPage('avaliacao',this)"><div class="ndot"></div>Avaliação</div>
+        <div class="nav" onclick="showPage('documentos',this)"><div class="ndot"></div>Documentos</div>
+        <div class="nav" onclick="showPage('meu-progresso',this)"><div class="ndot"></div>Meu Progresso</div>
+        <div class="sb-sec admin-only">Admin</div>
+        <div class="nav admin-only" onclick="showPage('dashboard',this)"><div class="ndot"></div>Dashboard</div>
+        <div class="nav admin-only" onclick="showPage('usuarios',this)"><div class="ndot"></div>Usuários</div>
+      </div>
+      <div class="sb-bottom">
+        <div class="u-chip">
+          <div class="av" id="sb-av" style="background:rgba(68,220,152,0.15);color:#44DC98;"></div>
+          <div><div class="u-name" id="sb-name"></div><div class="u-area" id="sb-area"></div></div>
+          <button class="logout-btn" onclick="doLogout()">Sair</button>
+        </div>
+      </div>
+    </div>
+    <div class="main">
+
+      <div id="page-onboarding" class="page active">
+        <div class="topbar"><div class="page-title">Onboarding</div><div class="sw-wrap"><div class="sw on" id="onb-sw" onclick="toggleMode('onb',this)"><div class="sw-k"></div></div><span id="onb-lbl">Admin</span></div></div>
+        <div class="onb-wrap" id="onb-wrap-el"></div>
+      </div>
+
+      <div id="page-conhecimento" class="page">
+        <div class="topbar"><div class="page-title">Gestão do Conhecimento</div><div class="sw-wrap"><div class="sw on" id="con-sw" onclick="toggleMode('con',this)"><div class="sw-k"></div></div><span id="con-lbl">Admin</span></div></div>
+        <div class="onb-wrap" id="con-wrap-el"></div>
+      </div>
+
+      <div id="page-workshops" class="page">
+        <div class="topbar"><div class="page-title">Workshops</div><div class="sw-wrap"><div class="sw on" id="wks-sw" onclick="toggleMode('wks',this)"><div class="sw-k"></div></div><span id="wks-lbl">Admin</span></div></div>
+        <div class="onb-wrap" id="wks-wrap-el"></div>
+      </div>
+
+      <div id="page-avaliacao" class="page">
+        <div class="topbar"><div class="page-title">Avaliação</div><button class="add-btn add-btn-vx" onclick="openAddRating()">+ Adicionar pessoa</button></div>
+        <div class="shd">Avalie seus colegas (1–5 estrelas por categoria)</div>
+        <div id="ratings-container"></div>
+      </div>
+
+      <div id="page-documentos" class="page">
+        <div class="topbar"><div class="page-title">Documentos</div><button class="add-btn add-btn-vx">+ Enviar</button></div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;">
+          <div class="c" style="cursor:pointer;"><div style="width:32px;height:38px;border-radius:4px;background:#f0f0f0;color:#555;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;margin-bottom:10px;">PDF</div><div style="font-size:13px;font-weight:500;color:#000;margin-bottom:3px;">Contrato CLT</div><div style="font-size:10px;color:#aaa;">10/04/2026</div></div>
+          <div class="c" style="cursor:pointer;"><div style="width:32px;height:38px;border-radius:4px;background:rgba(68,220,152,0.08);color:#2ab87a;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;margin-bottom:10px;">PDF</div><div style="font-size:13px;font-weight:500;color:#000;margin-bottom:3px;">Política de benefícios</div><div style="font-size:10px;color:#aaa;">02/03/2026</div></div>
+          <div class="c" style="cursor:pointer;"><div style="width:32px;height:38px;border-radius:4px;background:#f0f0f0;color:#555;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;margin-bottom:10px;">DOC</div><div style="font-size:13px;font-weight:500;color:#000;margin-bottom:3px;">Manual do colaborador</div><div style="font-size:10px;color:#aaa;">15/01/2026</div></div>
+          <div class="c" style="cursor:pointer;"><div style="width:32px;height:38px;border-radius:4px;background:#e8f0fb;color:#1a4a8a;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;margin-bottom:10px;">XLS</div><div style="font-size:13px;font-weight:500;color:#000;margin-bottom:3px;">Banco de horas</div><div style="font-size:10px;color:#aaa;">16/04/2026</div></div>
+          <div class="c" style="cursor:pointer;"><div style="width:32px;height:38px;border-radius:4px;background:#f0f0f0;color:#555;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;margin-bottom:10px;">PDF</div><div style="font-size:13px;font-weight:500;color:#000;margin-bottom:3px;">NDA padrão</div><div style="font-size:10px;color:#aaa;">20/02/2026</div></div>
+          <div class="c" style="cursor:pointer;"><div style="width:32px;height:38px;border-radius:4px;background:#f0f0f0;color:#555;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;margin-bottom:10px;">PDF</div><div style="font-size:13px;font-weight:500;color:#000;margin-bottom:3px;">Política de férias</div><div style="font-size:10px;color:#aaa;">05/01/2026</div></div>
+        </div>
+      </div>
+
+      <div id="page-meu-progresso" class="page">
+        <div class="topbar"><div class="page-title">Meu Progresso</div></div>
+        <div id="meu-prog-content"></div>
+      </div>
+
+      <div id="page-dashboard" class="page">
+        <div class="topbar"><div class="page-title" id="dash-hi">Dashboard</div><span style="font-size:11px;color:#aaa;" id="dash-date"></span></div>
+        <div class="metrics">
+          <div class="metric metric-vx"><div class="metric-lbl">Em onboarding</div><div class="metric-val">3</div><div class="metric-sub">colaboradores</div></div>
+          <div class="metric"><div class="metric-lbl">Docs pendentes</div><div class="metric-val">7</div><div class="metric-sub">aguardando</div></div>
+          <div class="metric"><div class="metric-lbl">Avaliações</div><div class="metric-val" id="dash-ratings">2</div><div class="metric-sub">registradas</div></div>
+          <div class="metric"><div class="metric-lbl">Usuários</div><div class="metric-val" id="dash-ucnt">6</div><div class="metric-sub">cadastrados</div></div>
+        </div>
+        <div class="shd">Atividade recente</div>
+        <div class="c"><div style="display:flex;gap:12px;align-items:center;"><div class="av" style="background:#e6f9f1;color:#1a7a50;">AM</div><div><div style="font-size:13px;font-weight:500;color:#000;">Ana Martins</div><div style="font-size:11px;color:#888;">Concluiu "Segurança da informação" · 2h atrás</div></div><span class="pill pill-ok" style="margin-left:auto;">Onboarding</span></div></div>
+        <div class="c"><div style="display:flex;gap:12px;align-items:center;"><div class="av" style="background:#e8f0fb;color:#1a4a8a;">RC</div><div><div style="font-size:13px;font-weight:500;color:#000;">Rafael Costa</div><div style="font-size:11px;color:#888;">Enviou "Comprovante de residência" · 5h atrás</div></div><span class="pill pill-info" style="margin-left:auto;">Doc</span></div></div>
+        <div class="c"><div style="display:flex;gap:12px;align-items:center;"><div class="av" style="background:rgba(68,220,152,0.08);color:#2ab87a;">BL</div><div><div style="font-size:13px;font-weight:500;color:#000;">Bruno Lima</div><div style="font-size:11px;color:#888;">Iniciou Workshops · ontem</div></div><span class="pill pill-warn" style="margin-left:auto;">Workshop</span></div></div>
+      </div>
+
+      <div id="page-usuarios" class="page">
+        <div id="users-list-view">
+          <div class="topbar"><div class="page-title">Usuários</div><button class="add-btn add-btn-vx" onclick="openAddModal()">+ Cadastrar</button></div>
+          <div class="search-bar">
+            <input id="u-search" type="text" placeholder="Buscar por nome ou e-mail..." oninput="renderUsersTable()"/>
+            <select class="filter-sel" id="u-filter-area" onchange="renderUsersTable()"><option value="">Todas as áreas</option><option>Tech</option><option>Consulting</option><option>Outsourcing Nacional</option><option>Outsourcing Internacional</option><option>Market Research</option></select>
+            <select class="filter-sel" id="u-filter-role" onchange="renderUsersTable()"><option value="">Todos os perfis</option><option value="admin">Administrador</option><option value="gestor">Gestor</option><option value="colaborador">Colaborador</option></select>
+            <select class="filter-sel" id="u-filter-status" onchange="renderUsersTable()"><option value="">Todos os status</option><option value="ativo">Ativo</option><option value="pendente">Pendente</option></select>
+          </div>
+          <div class="area-stats" id="area-stats"></div>
+          <div class="c" style="padding:0;overflow:hidden;"><table class="tbl"><thead><tr><th>Nome</th><th>E-mail</th><th>Área</th><th>Perfil</th><th>Status</th><th>Progresso</th><th></th></tr></thead><tbody id="u-tbody"></tbody></table></div>
+        </div>
+        <div id="user-detail-view" style="display:none;"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="add-modal">
+  <div class="modal">
+    <div class="modal-title">Cadastrar novo usuário</div>
+    <div class="field"><label>Nome completo</label><input id="m-name" type="text" placeholder="Ex: João Silva"/></div>
+    <div class="field"><label>E-mail corporativo</label><input id="m-email" type="email" placeholder="joao@volix.com"/></div>
+    <div class="field"><label>Área</label><select id="m-area"><option value="">Selecione...</option><option>Tech</option><option>Consulting</option><option>Outsourcing Nacional</option><option>Outsourcing Internacional</option><option>Market Research</option></select></div>
+    <div class="field"><label>Perfil de acesso</label><select id="m-role"><option value="colaborador">Colaborador</option><option value="gestor">Gestor</option><option value="admin">Administrador</option></select></div>
+    <div class="merr" id="m-err"></div>
+    <div class="modal-actions"><button class="btn-cancel" onclick="closeAddModal()">Cancelar</button><button class="btn-save" onclick="saveUser()">Cadastrar</button></div>
+  </div>
+</div>
+<div class="modal-bg" id="sub-modal">
+  <div class="modal">
+    <div class="modal-title" id="sub-modal-title">Novo subtópico</div>
+    <div class="field"><label>Nome</label><input id="sub-input" type="text" placeholder="Nome do subtópico..."/></div>
+    <div class="modal-actions"><button class="btn-cancel" onclick="closeSubModal()">Cancelar</button><button class="btn-save" onclick="saveSubModal()">Adicionar</button></div>
+  </div>
+</div>
+<div class="modal-bg" id="rating-modal">
+  <div class="modal">
+    <div class="modal-title">Adicionar pessoa para avaliar</div>
+    <div class="field"><label>Nome completo</label><input id="r-name" type="text" placeholder="Ex: João Silva"/></div>
+    <div class="field"><label>Cargo / Área</label><input id="r-role" type="text" placeholder="Ex: Analista · Tech"/></div>
+    <div class="merr" id="r-err"></div>
+    <div class="modal-actions"><button class="btn-cancel" onclick="closeAddRating()">Cancelar</button><button class="btn-save" onclick="saveRating()">Adicionar</button></div>
+  </div>
+</div>
+
+<script>
+const VX='#44DC98',VXD='#2ab87a',VXBG='rgba(68,220,152,0.08)';
+const AREAS={'Tech':{bg:VXBG,c:VXD},'Consulting':{bg:'#f5f0fe',c:'#5a2d9a'},'Outsourcing Nacional':{bg:'#f0f0f0',c:'#333'},'Outsourcing Internacional':{bg:'#e8f0fb',c:'#1a4a8a'},'Market Research':{bg:'#fff8e6',c:'#8a6200'}};
+const ROLES={admin:'Administrador',gestor:'Gestor',colaborador:'Colaborador'};
+const RAT_CATS=['Comunicação','Trabalho em equipe','Proatividade','Entrega','Liderança'];
+let users=[
+  {name:'Admin Volix',email:'admin@volix.com',area:'Tech',role:'admin',status:'ativo',pass:'admin123',initials:'AV',onbPct:100},
+  {name:'Carla Mendes',email:'carla@volix.com',area:'Outsourcing Nacional',role:'gestor',status:'ativo',pass:'carla123',initials:'CM',onbPct:75},
+  {name:'Ana Martins',email:'ana@volix.com',area:'Tech',role:'colaborador',status:'ativo',pass:'ana123',initials:'AM',onbPct:60},
+  {name:'Rafael Costa',email:'rafael@volix.com',area:'Consulting',role:'colaborador',status:'pendente',pass:null,initials:'RC',onbPct:20},
+  {name:'Bruno Lima',email:'bruno@volix.com',area:'Outsourcing Internacional',role:'colaborador',status:'ativo',pass:'bruno123',initials:'BL',onbPct:40},
+  {name:'Fernanda Rocha',email:'fernanda@volix.com',area:'Market Research',role:'gestor',status:'ativo',pass:'fer123',initials:'FR',onbPct:90},
+];
+let currentUser=null;
+const MODULES={
+  onb:{adminMode:true,active:null,open:{s1:true,s2:false,s3:false},secs:[{id:'s1',name:'Primeiros Passos',bg:VXBG,c:VXD,dot:VX},{id:'s2',name:'Integração com o time',bg:'#f0f0f0',c:'#555',dot:'#888'},{id:'s3',name:'Ferramentas e sistemas',bg:'#f5f0fe',c:'#5a2d9a',dot:'#9b59b6'}],data:{s1:[{id:'o1',name:'Bem-vindo à Volix',done:false,video:{name:'Mensagem do CEO',dur:'3:42'},materials:[{type:'PPT',name:'Apresentação institucional.pptx',size:'4.2 MB'},{type:'PDF',name:'Guia de boas-vindas.pdf',size:'1.1 MB'}]},{id:'o2',name:'Cultura e valores',done:false,video:{name:'Nossa cultura',dur:'6:10'},materials:[{type:'PPT',name:'Cultura Volix.pptx',size:'3.1 MB'}]},{id:'o3',name:'Políticas internas',done:false,video:null,materials:[{type:'PDF',name:'Código de conduta.pdf',size:'0.8 MB'}]}],s2:[{id:'o4',name:'Apresentação do time',done:false,video:{name:'Conheça o time',dur:'5:00'},materials:[]},{id:'o5',name:'Rituais e cerimônias',done:false,video:null,materials:[{type:'DOC',name:'Guia de rituais.docx',size:'1.2 MB'}]}],s3:[{id:'o6',name:'Setup do ambiente',done:false,video:{name:'Configurando seu setup',dur:'8:15'},materials:[{type:'DOC',name:'Manual de ferramentas.docx',size:'2.3 MB'}]},{id:'o7',name:'Acessos e permissões',done:false,video:null,materials:[{type:'PDF',name:'Política de acesso.pdf',size:'0.5 MB'}]}]}},
+  con:{adminMode:true,active:null,open:{c1:true,c2:false,c3:false},secs:[{id:'c1',name:'Base de Conhecimento',bg:VXBG,c:VXD,dot:VX},{id:'c2',name:'Processos e Fluxos',bg:'#e8f0fb',c:'#1a4a8a',dot:'#378ADD'},{id:'c3',name:'Melhores Práticas',bg:'#f0f0f0',c:'#555',dot:'#888'}],data:{c1:[{id:'c1a',name:'Visão geral da empresa',done:false,video:{name:'Sobre a Volix',dur:'4:20'},materials:[{type:'PPT',name:'Visão geral.pptx',size:'5.1 MB'}]},{id:'c1b',name:'Estrutura organizacional',done:false,video:null,materials:[{type:'PDF',name:'Organograma.pdf',size:'0.6 MB'}]}],c2:[{id:'c2a',name:'Fluxo de projetos',done:false,video:{name:'Como gerenciamos projetos',dur:'10:00'},materials:[{type:'DOC',name:'Fluxos operacionais.docx',size:'3.2 MB'}]},{id:'c2b',name:'Gestão de clientes',done:false,video:null,materials:[{type:'PPT',name:'CRM e relacionamento.pptx',size:'2.8 MB'}]}],c3:[{id:'c3a',name:'Comunicação eficaz',done:false,video:{name:'Comunicação interna',dur:'7:30'},materials:[]},{id:'c3b',name:'Qualidade e entrega',done:false,video:null,materials:[{type:'PDF',name:'Padrões de qualidade.pdf',size:'1.1 MB'}]}]}},
+  wks:{adminMode:true,active:null,open:{w1:true,w2:false,w3:false},secs:[{id:'w1',name:'Workshops Técnicos',bg:VXBG,c:VXD,dot:VX},{id:'w2',name:'Habilidades Comportamentais',bg:'#fff8e6',c:'#8a6200',dot:'#BA7517'},{id:'w3',name:'Liderança e Gestão',bg:'#f5f0fe',c:'#5a2d9a',dot:'#9b59b6'}],data:{w1:[{id:'w1a',name:'Git e versionamento',done:false,video:{name:'Workshop: Git',dur:'45:00'},materials:[{type:'PPT',name:'Git avançado.pptx',size:'6.1 MB'}]},{id:'w1b',name:'Deploy e CI/CD',done:false,video:{name:'Workshop: Deploy',dur:'38:00'},materials:[{type:'DOC',name:'Guia CI/CD.docx',size:'2.1 MB'}]},{id:'w1c',name:'Arquitetura de sistemas',done:false,video:null,materials:[{type:'PPT',name:'Arquitetura.pptx',size:'8.3 MB'}]}],w2:[{id:'w2a',name:'Comunicação assertiva',done:false,video:{name:'Workshop: Comunicação',dur:'22:10'},materials:[{type:'PPT',name:'Comunicação assertiva.pptx',size:'3.5 MB'}]},{id:'w2b',name:'Gestão de conflitos',done:false,video:{name:'Workshop: Conflitos',dur:'18:30'},materials:[]}],w3:[{id:'w3a',name:'Liderança situacional',done:false,video:{name:'Workshop: Liderança',dur:'30:00'},materials:[{type:'PPT',name:'Liderança situacional.pptx',size:'4.8 MB'}]},{id:'w3b',name:'Feedback e desenvolvimento',done:false,video:null,materials:[{type:'DOC',name:'Guia de feedback.docx',size:'1.4 MB'}]}]}}
+};
+let ratings=[
+  {id:'r1',name:'Ana Martins',role:'Desenvolvedora · Tech',scores:{'Comunicação':4,'Trabalhoememquipe':5,'Proatividade':4,'Entrega':5,'Liderança':3}},
+  {id:'r2',name:'Rafael Costa',role:'Analista · Consulting',scores:{'Comunicação':3,'Trabalhoememquipe':4,'Proatividade':3,'Entrega':4,'Liderança':2}},
+];
+function ini(n){return n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();}
+function aS(a){return AREAS[a]||{bg:'#f0f0f0',c:'#555'};}
+function tS(t){const m={PPT:{bg:VXBG,c:VXD},PDF:{bg:'#f0f0f0',c:'#555'},DOC:{bg:'#e8f0fb',c:'#1a4a8a'},XLS:{bg:'#e6f9f1',c:'#1a7a50'}};return m[t]||{bg:'#f0f0f0',c:'#555'};}
+function doLogin(){const e=document.getElementById('l-email').value.trim(),p=document.getElementById('l-pass').value,err=document.getElementById('l-err'),u=users.find(x=>x.email===e);if(!u){err.textContent='E-mail não encontrado.';return;}if(!u.pass){err.textContent='Crie sua senha primeiro.';return;}if(u.pass!==p){err.textContent='Senha incorreta.';return;}enterApp(u);}
+function goFirst(){document.getElementById('s-login').classList.remove('active');document.getElementById('s-first').classList.add('active');}
+function goLogin(){document.getElementById('s-first').classList.remove('active');document.getElementById('s-login').classList.add('active');}
+function doFirst(){const e=document.getElementById('fa-email').value.trim(),p=document.getElementById('fa-pass').value,p2=document.getElementById('fa-pass2').value,err=document.getElementById('fa-err'),u=users.find(x=>x.email===e);if(!u){err.textContent='E-mail não encontrado.';return;}if(u.pass){err.textContent='Já tem senha. Use o login.';return;}if(p.length<8){err.textContent='Mínimo 8 caracteres.';return;}if(p!==p2){err.textContent='Senhas não coincidem.';return;}u.pass=p;u.status='ativo';enterApp(u);}
+function enterApp(u){currentUser=u;['s-login','s-first'].forEach(s=>document.getElementById(s).classList.remove('active'));document.getElementById('s-app').classList.add('active');document.getElementById('sb-av').textContent=u.initials;const s=aS(u.area);document.getElementById('sb-av').style.background=s.bg;document.getElementById('sb-av').style.color=s.c;document.getElementById('sb-name').textContent=u.name;document.getElementById('sb-area').textContent=u.area;document.getElementById('dash-hi').textContent='Olá, '+u.name.split(' ')[0];document.getElementById('dash-ucnt').textContent=users.length;document.getElementById('dash-date').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});document.querySelectorAll('.admin-only').forEach(el=>el.style.display=u.role==='admin'?'':'none');showPage('onboarding',document.querySelector('.nav'));}
+function doLogout(){currentUser=null;document.getElementById('s-app').classList.remove('active');document.getElementById('s-login').classList.add('active');document.getElementById('l-email').value='';document.getElementById('l-pass').value='';document.getElementById('l-err').textContent='';}
+function showPage(id,navEl){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));if(navEl)navEl.classList.add('active');if(id==='onboarding')renderModule('onb');if(id==='conhecimento')renderModule('con');if(id==='workshops')renderModule('wks');if(id==='avaliacao')renderRatings();if(id==='meu-progresso')renderMyProgress();if(id==='usuarios')renderUsersTable();if(id==='dashboard'){document.getElementById('dash-ratings').textContent=ratings.length;document.getElementById('dash-ucnt').textContent=users.length;}}
+function toggleMode(key,sw){const m=MODULES[key];m.adminMode=!m.adminMode;sw.classList.toggle('on',m.adminMode);document.getElementById(key+'-lbl').textContent=m.adminMode?'Admin':'Colaborador';renderModule(key);}
+function renderModule(key){const m=MODULES[key];const wrap=document.getElementById(key+'-wrap-el');wrap.innerHTML='';const left=document.createElement('div');left.className='onb-left';left.innerHTML=`<div class="onb-lh"><div class="onb-lh-title">Conteúdo</div></div><div style="padding:8px;flex:1;overflow-y:auto;" id="${key}-sb"></div><div class="onb-prog"><div class="op-row"><span>Progresso</span><span id="${key}-pct" style="color:${VXD};font-weight:600;">0%</span></div><div class="opb"><div class="opf" id="${key}-bar" style="width:0%"></div></div></div>`;const right=document.createElement('div');right.className='onb-right';right.innerHTML=`<div class="onb-rh"><div><div style="font-size:14px;font-weight:600;color:#000;" id="${key}-rh-title">Selecione um tópico</div><div style="font-size:11px;color:#888;" id="${key}-rh-sec"></div></div><div id="${key}-rh-pill"></div></div><div class="onb-rb" id="${key}-rb"><div style="display:flex;align-items:center;justify-content:center;height:300px;color:#aaa;font-size:12px;">Selecione um subtópico ao lado</div></div>`;wrap.appendChild(left);wrap.appendChild(right);renderModuleSidebar(key);}
+function renderModuleSidebar(key){const m=MODULES[key];const el=document.getElementById(key+'-sb');if(!el)return;el.innerHTML='';let total=0,done=0;m.secs.forEach(sec=>{const items=m.data[sec.id]||[];items.forEach(i=>{total++;if(i.done)done++;});const isOpen=m.open[sec.id];const dc=items.filter(i=>i.done).length;const block=document.createElement('div');block.style.marginBottom='2px';block.innerHTML=`<div class="sec-hd" onclick="toggleModSec('${key}','${sec.id}')"><div class="sec-icon" style="background:${sec.bg};"><svg width="8" height="8" viewBox="0 0 8 8"><rect x="0.5" y="0.5" width="7" height="7" rx="2" fill="${sec.dot}"/></svg></div><span class="sec-name">${sec.name}</span><span class="sec-cnt">${dc}/${items.length}</span><svg class="chev ${isOpen?'op':''}" viewBox="0 0 10 10" fill="none"><path d="M3 2l4 3-4 3" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="subs ${isOpen?'op':''}" id="${key}-sub-${sec.id}"></div>`;el.appendChild(block);const subEl=block.querySelector(`#${key}-sub-${sec.id}`);items.forEach(item=>{const isAct=m.active&&m.active.id===item.id;const row=document.createElement('div');row.className=`sub-row ${isAct?'act':''}`;row.onclick=()=>showModItem(key,sec.id,item.id);row.innerHTML=`<div class="sdot" style="background:${item.done?sec.dot:sec.bg};border:1.5px solid ${sec.dot};"></div><span class="sname">${item.name}</span><div class="scheck ${item.done?'y':''}">${item.done?`<svg width="7" height="5" viewBox="0 0 7 5"><path d="M1 2.5L2.5 4L6 1" stroke="#000" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>`:''}</div>`;subEl.appendChild(row);});if(m.adminMode){const addR=document.createElement('div');addR.className='add-sub-btn';addR.onclick=()=>openSubModal(key,sec.id);addR.innerHTML=`<svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Novo subtópico`;subEl.appendChild(addR);}});const pct=total?Math.round(done/total*100):0;const pctEl=document.getElementById(key+'-pct');const barEl=document.getElementById(key+'-bar');if(pctEl)pctEl.textContent=pct+'%';if(barEl)barEl.style.width=pct+'%';}
+function toggleModSec(key,sid){const m=MODULES[key];m.open[sid]=!m.open[sid];renderModuleSidebar(key);}
+function showModItem(key,sid,iid){const m=MODULES[key];const sec=m.secs.find(s=>s.id===sid);const item=m.data[sid].find(i=>i.id===iid);m.active={sid,id:iid};const t=document.getElementById(key+'-rh-title');const s=document.getElementById(key+'-rh-sec');const pill=document.getElementById(key+'-rh-pill');const rb=document.getElementById(key+'-rb');if(t)t.textContent=item.name;if(s)s.textContent=sec.name;if(pill)pill.innerHTML=item.done?'<span class="pill pill-ok">Concluído</span>':'<span class="pill pill-warn">Pendente</span>';let h='';if(item.video){h+=`<div class="vblock"><div class="vp"><div class="play"><svg width="18" height="18" viewBox="0 0 18 18" fill="${VX}"><path d="M5 3l11 6-11 6V3z"/></svg></div></div><div class="vi"><div><div class="vname">${item.video.name}</div><div class="vdur">${item.video.dur}</div></div>${m.adminMode?`<button class="btn-sm btn-vx" onclick="rmVideo('${key}','${sid}','${iid}')">Trocar vídeo</button>`:''}</div></div>`;}else if(m.adminMode){h+=`<div class="vblock" style="border-style:dashed;padding:24px;text-align:center;"><div style="font-size:12px;color:#aaa;">Nenhum vídeo — adicione abaixo</div></div>`;}if(item.materials.length){h+=`<div class="shd" style="margin-bottom:10px;">Materiais</div><div class="mat-list">`;item.materials.forEach((mat,mi)=>{const ts=tS(mat.type);h+=`<div class="mat-item"><div class="mat-icon" style="background:${ts.bg};color:${ts.c};">${mat.type}</div><div class="mat-name">${mat.name}</div><div class="mat-sz">${mat.size}</div>${m.adminMode?`<button class="btn-sm btn-del" onclick="rmMat('${key}','${sid}','${iid}',${mi})">× Remover</button>`:''}</div>`;});h+=`</div>`;}if(m.adminMode){h+=`<div class="upload-box"><div class="shd" style="margin-bottom:10px;">Adicionar material</div><div class="uz" onclick="fakeUpload('${key}','${sid}','${iid}')"><div style="font-size:12px;color:#aaa;font-weight:500;">Clique para fazer upload</div><div style="font-size:10px;color:#ccc;margin-top:4px;">PPT, Word, Excel, PDF — até 50 MB</div></div><div class="utypes"><span class="utag" style="background:${VXBG};color:${VXD};">PPTX</span><span class="utag">DOCX</span><span class="utag">XLSX</span><span class="utag">PDF</span></div><div style="font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:0.04em;font-weight:600;margin:12px 0 6px;">Link de vídeo (YouTube / Vimeo)</div><div class="url-row"><input type="text" id="vid-${key}-${iid}" placeholder="https://youtube.com/..."/><button class="btn-add" onclick="addVidUrl('${key}','${sid}','${iid}')">Adicionar</button></div></div>`;}else{h+=`<button class="mark-btn ${item.done?'done':''}" onclick="toggleDone('${key}','${sid}','${iid}')"><div style="width:15px;height:15px;border-radius:3px;${item.done?`background:${VX};`:'border:1.5px solid #ddd;'}display:flex;align-items:center;justify-content:center;">${item.done?`<svg width="8" height="6" viewBox="0 0 8 6"><path d="M1 3L3 5L7 1" stroke="#000" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>`:''}</div>${item.done?'Concluído ✓':'Marcar como concluído'}</button>`;}if(rb)rb.innerHTML=h;renderModuleSidebar(key);}
+function toggleDone(key,sid,iid){const item=MODULES[key].data[sid].find(i=>i.id===iid);item.done=!item.done;showModItem(key,sid,iid);}
+function rmVideo(key,sid,iid){MODULES[key].data[sid].find(i=>i.id===iid).video=null;showModItem(key,sid,iid);}
+function rmMat(key,sid,iid,mi){MODULES[key].data[sid].find(i=>i.id===iid).materials.splice(mi,1);showModItem(key,sid,iid);}
+function fakeUpload(key,sid,iid){const types=['PPT','DOC','XLS','PDF'],names=['Apresentação.pptx','Manual.docx','Planilha.xlsx','Documento.pdf'],idx=Math.floor(Math.random()*4);MODULES[key].data[sid].find(i=>i.id===iid).materials.push({type:types[idx],name:names[idx],size:(Math.random()*4+0.5).toFixed(1)+' MB'});showModItem(key,sid,iid);}
+function addVidUrl(key,sid,iid){const inp=document.getElementById('vid-'+key+'-'+iid);if(!inp||!inp.value.trim())return;MODULES[key].data[sid].find(i=>i.id===iid).video={name:'Vídeo externo',dur:'--:--',url:inp.value};showModItem(key,sid,iid);}
+let _subKey=null,_subSid=null;
+function openSubModal(key,sid){_subKey=key;_subSid=sid;const sec=MODULES[key].secs.find(s=>s.id===sid);document.getElementById('sub-modal-title').textContent='Novo subtópico — '+sec.name;document.getElementById('sub-input').value='';document.getElementById('sub-modal').classList.add('open');}
+function closeSubModal(){document.getElementById('sub-modal').classList.remove('open');}
+function saveSubModal(){const name=document.getElementById('sub-input').value.trim();if(!name)return;const id=_subKey[0]+Date.now();MODULES[_subKey].data[_subSid].push({id,name,done:false,video:null,materials:[]});MODULES[_subKey].open[_subSid]=true;closeSubModal();MODULES[_subKey].active={sid:_subSid,id};renderModuleSidebar(_subKey);showModItem(_subKey,_subSid,id);}
+function renderRatings(){const c=document.getElementById('ratings-container');c.innerHTML='';ratings.forEach(r=>{const avg=(Object.values(r.scores).reduce((a,b)=>a+b,0)/RAT_CATS.length).toFixed(1);let html=`<div class="rating-card"><div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;"><div><div class="rating-name">${r.name}</div><div class="rating-role">${r.role}</div></div><div style="text-align:right;"><div class="rating-avg">${avg}</div><div style="font-size:10px;color:#aaa;">média geral</div></div></div>`;RAT_CATS.forEach(cat=>{const key=cat.replace(/\s/g,'');const val=r.scores[key]||0;html+=`<div style="margin-bottom:10px;"><div style="font-size:11px;color:#888;margin-bottom:5px;">${cat}</div><div class="star-row">`;for(let i=1;i<=5;i++){html+=`<span class="star ${i<=val?'on':''}" onclick="setStar('${r.id}','${key}',${i})">★</span>`;}html+=`</div></div>`;});html+=`</div>`;c.innerHTML+=html;});}
+function setStar(rid,cat,val){const r=ratings.find(x=>x.id===rid);r.scores[cat]=val;renderRatings();}
+function openAddRating(){document.getElementById('rating-modal').classList.add('open');}
+function closeAddRating(){document.getElementById('rating-modal').classList.remove('open');document.getElementById('r-err').textContent='';}
+function saveRating(){const name=document.getElementById('r-name').value.trim(),role=document.getElementById('r-role').value.trim();if(!name){document.getElementById('r-err').textContent='Preencha o nome.';return;}const scores={};RAT_CATS.forEach(c=>scores[c.replace(/\s/g,'')]=0);ratings.push({id:'r'+Date.now(),name,role,scores});closeAddRating();document.getElementById('r-name').value='';document.getElementById('r-role').value='';renderRatings();}
+function renderMyProgress(){const c=document.getElementById('meu-prog-content');c.innerHTML='';const sections=[{label:'Onboarding',key:'onb',color:VX},{label:'Gestão do Conhecimento',key:'con',color:'#378ADD'},{label:'Workshops',key:'wks',color:'#9b59b6'}];let totalAll=0,doneAll=0;let sectionsHtml='';sections.forEach(s=>{const m=MODULES[s.key];let rows='';m.secs.forEach(sec=>{const items=m.data[sec.id]||[];const done=items.filter(i=>i.done).length;const pct=items.length?Math.round(done/items.length*100):0;totalAll+=items.length;doneAll+=done;rows+=`<div class="myprog-item"><div style="width:7px;height:7px;border-radius:50%;background:${sec.dot};flex-shrink:0;"></div><div class="myprog-name">${sec.name}</div><div class="myprog-bar"><div class="myprog-fill" style="width:${pct}%;"></div></div><div class="myprog-pct">${pct}%</div><span class="pill ${pct===100?'pill-ok':'pill-gray'}" style="font-size:9px;margin-left:6px;">${done}/${items.length}</span></div>`;});sectionsHtml+=`<div class="myprog-section"><div class="myprog-hd">${s.label}</div>${rows}</div>`;});const overallPct=totalAll?Math.round(doneAll/totalAll*100):0;c.innerHTML=`<div style="background:#f8f8f8;border-radius:12px;padding:20px;border:1px solid #eee;margin-bottom:24px;display:flex;align-items:center;gap:18px;"><div style="width:64px;height:64px;border-radius:50%;border:3px solid ${VX};display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span style="font-size:18px;font-weight:700;color:${VXD};">${overallPct}%</span></div><div><div style="font-size:15px;font-weight:600;color:#000;margin-bottom:3px;">Progresso geral</div><div style="font-size:12px;color:#888;">${doneAll} de ${totalAll} itens concluídos no total</div></div></div>`+sectionsHtml;}
+function renderUsersTable(){const q=(document.getElementById('u-search').value||'').toLowerCase(),fa=document.getElementById('u-filter-area').value,fr=document.getElementById('u-filter-role').value,fs=document.getElementById('u-filter-status').value;const filtered=users.filter(u=>{if(q&&!u.name.toLowerCase().includes(q)&&!u.email.toLowerCase().includes(q))return false;if(fa&&u.area!==fa)return false;if(fr&&u.role!==fr)return false;if(fs&&u.status!==fs)return false;return true;});const tb=document.getElementById('u-tbody');tb.innerHTML='';filtered.forEach(u=>{const idx=users.indexOf(u),s=aS(u.area),sp=u.status==='ativo'?'<span class="pill pill-ok">Ativo</span>':'<span class="pill pill-warn">Pendente</span>',pct=u.onbPct||0,del=u.role==='admin'?'':`<button class="btn-sm btn-del" onclick="removeUser(${idx})">Remover</button>`;tb.innerHTML+=`<tr><td onclick="showUserDetail(${idx})" style="cursor:pointer;"><div style="display:flex;align-items:center;gap:8px;"><div class="av" style="width:28px;height:28px;font-size:10px;background:${s.bg};color:${s.c};">${u.initials}</div><span>${u.name}</span></div></td><td style="color:#888;">${u.email}</td><td><span class="pill" style="background:${s.bg};color:${s.c};">${u.area}</span></td><td><span class="pill pill-gray">${ROLES[u.role]}</span></td><td>${sp}</td><td><div style="display:flex;align-items:center;gap:6px;"><div style="width:80px;height:5px;background:#eee;border-radius:3px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:${VX};border-radius:3px;"></div></div><span style="font-size:10px;color:#aaa;">${pct}%</span></div></td><td style="white-space:nowrap;"><button class="btn-sm btn-vx" onclick="showUserDetail(${idx})">Ver</button>${del}</td></tr>`;});renderAreaStats();document.getElementById('dash-ucnt').textContent=users.length;}
+function renderAreaStats(){const counts={};users.forEach(u=>{counts[u.area]=(counts[u.area]||0)+1;});const el=document.getElementById('area-stats');el.innerHTML='';Object.entries(AREAS).forEach(([name,s])=>{el.innerHTML+=`<div class="area-stat" style="background:${s.bg};color:${s.c};border-color:${s.c}22;"><div class="area-stat-val">${counts[name]||0}</div>${name}</div>`;});}
+function showUserDetail(idx){const u=users[idx],s=aS(u.area);document.getElementById('users-list-view').style.display='none';const dv=document.getElementById('user-detail-view');dv.style.display='block';dv.innerHTML=`<div class="back-btn" onclick="backToList()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Voltar para lista</div><div class="user-detail"><div class="ud-av" style="background:${s.bg};color:${s.c};">${u.initials}</div><div><div class="ud-name">${u.name}</div><div class="ud-meta">${u.email}</div><div class="ud-badges"><span class="pill" style="background:${s.bg};color:${s.c};">${u.area}</span><span class="pill pill-gray">${ROLES[u.role]}</span>${u.status==='ativo'?'<span class="pill pill-ok">Ativo</span>':'<span class="pill pill-warn">Pendente — aguardando senha</span>'}</div></div><div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn-sm btn-vx" onclick="toggleRole(${idx})">Alterar perfil</button>${u.role!=='admin'?`<button class="btn-sm btn-del" onclick="removeUser(${idx});backToList();">Remover</button>`:''}</div></div><div class="stat-grid"><div class="stat-c"><div class="stat-lbl">Progresso</div><div class="stat-val" style="color:${VXD};">${u.onbPct}%</div></div><div class="stat-c"><div class="stat-lbl">Status</div><div class="stat-val" style="font-size:14px;">${u.status==='ativo'?'Ativo':'Pendente'}</div></div><div class="stat-c"><div class="stat-lbl">Perfil</div><div class="stat-val" style="font-size:14px;">${ROLES[u.role]}</div></div></div>`;}
+function backToList(){document.getElementById('user-detail-view').style.display='none';document.getElementById('users-list-view').style.display='block';}
+function toggleRole(idx){const r=['colaborador','gestor','admin'];users[idx].role=r[(r.indexOf(users[idx].role)+1)%r.length];showUserDetail(idx);}
+function removeUser(idx){users.splice(idx,1);renderUsersTable();}
+function openAddModal(){document.getElementById('add-modal').classList.add('open');}
+function closeAddModal(){document.getElementById('add-modal').classList.remove('open');document.getElementById('m-err').textContent='';}
+function saveUser(){const name=document.getElementById('m-name').value.trim(),email=document.getElementById('m-email').value.trim(),area=document.getElementById('m-area').value,role=document.getElementById('m-role').value;if(!name||!email||!area){document.getElementById('m-err').textContent='Preencha todos os campos.';return;}if(users.find(u=>u.email===email)){document.getElementById('m-err').textContent='E-mail já cadastrado.';return;}users.push({name,email,area,role,status:'pendente',pass:null,initials:ini(name),onbPct:0});renderUsersTable();closeAddModal();['m-name','m-email'].forEach(id=>document.getElementById(id).value='');document.getElementById('m-area').value='';document.getElementById('m-role').value='colaborador';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.modal-bg.open').forEach(m=>m.classList.remove('open'));}});
+document.querySelectorAll('.modal-bg').forEach(bg=>{bg.addEventListener('click',e=>{if(e.target===bg)bg.classList.remove('open');});});
+</script>
+</body>
+</html>
